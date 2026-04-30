@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Thumbnail Maker</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Poppins:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --sidebar-bg: #1a1a1a;
+            --accent: #ff3b3b;
+            --accent-hover: #e03232;
+            --text: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --input-bg: #252525;
+            --input-border: #333333;
+            --input-focus: #444444;
+            --radius: 8px;
+            --radius-sm: 6px;
+            --transition: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ── SIDEBAR ─────────────────────── */
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            background: var(--sidebar-bg);
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-right: 1px solid #252525;
+            overflow-y: auto;
+            z-index: 10;
+            height: 100vh;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-header .icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .sidebar-header .subtitle {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* ── CONTROL GROUPS ─────────────── */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control-group input[type="text"],
+        .control-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .control-group input[type="text"]:focus,
+        .control-group select:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.03);
+        }
+
+        .control-group input[type="text"]::placeholder {
+            color: #555;
+        }
+
+        .control-group select {
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        /* ── COLOR PICKERS ──────────────── */
+        .color-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .color-row .control-group {
+            flex: 1;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            padding: 6px 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .color-picker-wrapper:hover {
+            border-color: var(--input-focus);
+        }
+
+        .color-picker-wrapper input[type="color"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border: 2px solid #444;
+            border-radius: 50%;
+            cursor: pointer;
+            background: transparent;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .color-picker-wrapper input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .color-picker-wrapper input[type="color"]::-webkit-color-swatch {
+            border-radius: 50%;
+            border: none;
+        }
+
+        .color-picker-wrapper .color-hex {
+            font-size: 13px;
+            color: #ccc;
+            font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── BUTTONS ────────────────────── */
+        .btn {
+            padding: 11px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            letter-spacing: 0.2px;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .btn-generate {
+            background: var(--accent);
+            color: #fff;
+            width: 100%;
+            font-size: 15px;
+            padding: 13px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 15px rgba(255, 59, 59, 0.25);
+        }
+
+        .btn-generate:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 6px 20px rgba(255, 59, 59, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(255, 59, 59, 0.2);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-download {
+            flex: 1;
+            background: #1e7e34;
+            color: #fff;
+        }
+
+        .btn-download:hover {
+            background: #238b3a;
+        }
+
+        .btn-reset {
+            flex: 1;
+            background: #3a3a3a;
+            color: #ccc;
+        }
+
+        .btn-reset:hover {
+            background: #4a4a4a;
+            color: #fff;
+        }
+
+        /* ── MAIN AREA ──────────────────── */
+        .main-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            background:
+                radial-gradient(circle at center, #1a1a1a 0%, #0f0f0f 70%);
+            position: relative;
+            overflow: auto;
+        }
+
+        .canvas-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 4px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+            background: #000;
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            max-height: 70vh;
+            width: auto;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            border-radius: 4px;
+            cursor: default;
+        }
+
+        canvas.draggable-hover {
+            cursor: grab;
+        }
+
+        canvas.dragging {
+            cursor: grabbing;
+        }
+
+        /* ── TOOLTIP / HINT ─────────────── */
+        .hint-text {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        /* ── RESPONSIVE ─────────────────── */
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 240px;
+                min-width: 240px;
+                padding: 16px 14px;
+                gap: 14px;
+            }
+            .main-area {
+                padding: 16px;
+            }
+            .sidebar-header h2 {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                min-width: 100%;
+                height: auto;
+                max-height: 45vh;
+                flex-shrink: 0;
+                border-right: none;
+                border-bottom: 1px solid #252525;
+                padding: 14px;
+                gap: 10px;
+            }
+            .main-area {
+                flex: 1;
+                padding: 10px;
+            }
+            canvas {
+                max-height: 45vh;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ────────────────────── -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="icon">🎬</div>
+            <div>
+                <h2>Thumbnail Maker</h2>
+                <div class="subtitle">1280 × 720 px</div>
+            </div>
+        </div>
+
+        <!-- Text Input -->
+        <div class="control-group">
+            <label for="textInput">Thumbnail Text</label>
+            <input type="text" id="textInput" placeholder="Enter your headline..." value="AMAZING VIDEO" maxlength="100">
+        </div>
+
+        <!-- Font Family -->
+        <div class="control-group">
+            <label for="fontSelect">Font</label>
+            <select id="fontSelect">
+                <option value="Anton">Anton</option>
+                <option value="Bebas Neue" selected>Bebas Neue</option>
+                <option value="Poppins">Poppins</option>
+            </select>
+        </div>
+
+        <!-- Font Size -->
+        <div class="control-group">
+            <label for="sizeSelect">Font Size</label>
+            <select id="sizeSelect">
+                <option value="small">Small</option>
+                <option value="medium" selected>Medium</option>
+                <option value="large">Large</option>
+            </select>
+        </div>
+
+        <!-- Color Pickers -->
+        <div class="color-row">
+            <div class="control-group">
+                <label>Text Color</label>
+                <div class="color-picker-wrapper" id="textColorWrapper">
+                    <input type="color" id="textColor" value="#ffffff">
+                    <span class="color-hex" id="textColorHex">#FFFFFF</span>
+                </div>
+            </div>
+            <div class="control-group">
+                <label>Background</label>
+                <div class="color-picker-wrapper" id="bgColorWrapper">
+                    <input type="color" id="bgColor" value="#1a1a2e">
+                    <span class="color-hex" id="bgColorHex">#1A1A2E</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button class="btn btn-generate" id="generateBtn">🚀 Generate Thumbnail</button>
+
+        <!-- Download & Reset -->
+        <div class="btn-row">
+            <button class="btn btn-download" id="downloadBtn">📥 Download PNG</button>
+            <button class="btn btn-reset" id="resetBtn">🔄 Reset</button>
+        </div>
+
+        <p class="hint-text">💡 After generating, drag the text to reposition it</p>
+    </aside>
+
+    <!-- ── MAIN CANVAS AREA ───────────── -->
+    <main class="main-area">
+        <div class="canvas-container">
+            <canvas id="canvas" width="1280" height="720"></canvas>
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            // ─── DOM ELEMENTS ─────────────────────
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            const textInput = document.getElementById('textInput');
+            const fontSelect = document.getElementById('fontSelect');
+            const sizeSelect = document.getElementById('sizeSelect');
+            const textColorInput = document.getElementById('textColor');
+            const bgColorInput = document.getElementById('bgColor');
+            const textColorHex = document.getElementById('textColorHex');
+            const bgColorHex = document.getElementById('bgColorHex');
+            const generateBtn = document.getElementById('generateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const textColorWrapper = document.getElementById('textColorWrapper');
+            const bgColorWrapper = document.getElementById('bgColorWrapper');
+
+            // ─── STATE ────────────────────────────
+            // Text position: center of the text block in canvas coordinates
+            // Default is center of 1280×720 canvas → (640, 360)
+            let textPosX = 640;
+            let textPosY = 360;
+
+            // Stored wrapped lines from last generate() call
+            let wrappedLines = [];
+            // Max line width from last wrap (in pixels)
+            let storedMaxLineWidth = 0;
+            // Total text block height from last wrap
+            let storedTotalHeight = 0;
+            // Font size in px used for last wrap
+            let storedFontSizePx = 72;
+            // Line height used for last wrap
+            let storedLineHeight = 93.6;
+
+            // Drag state
+            let isDragging = false;
+            let dragStartMouseX = 0; // in canvas coords
+            let dragStartMouseY = 0;
+            let dragStartTextX = 0;
+            let dragStartTextY = 0;
+
+            // Whether text has been generated (to allow dragging)
+            let hasGeneratedText = false;
+
+            // ─── FONT MAPPING ─────────────────────
+            // Canvas needs quotes around font names with spaces
+            const fontFamilyMap = {
+                'Anton': 'Anton',
+                'Bebas Neue': '"Bebas Neue"',
+                'Poppins': 'Poppins',
+            };
+
+            // Font size mapping
+            const fontSizeMap = {
+                'small': 48,
+                'medium': 72,
+                'large': 96,
+            };
+
+            // ─── HELPER FUNCTIONS ─────────────────
+            function getFontFamily() {
+                return fontFamilyMap[fontSelect.value] || '"Bebas Neue"';
+            }
+
+            function getFontSizePx() {
+                return fontSizeMap[sizeSelect.value] || 72;
+            }
+
+            function getTextColor() {
+                return textColorInput.value || '#ffffff';
+            }
+
+            function getBgColor() {
+                return bgColorInput.value || '#1a1a2e';
+            }
+
+            /**
+             * Wraps text into multiple lines based on maxWidth.
+             * @param {CanvasRenderingContext2D} context
+             * @param {string} text
+             * @param {number} maxWidth
+             * @returns {string[]} Array of lines
+             */
+            function wrapText(context, text, maxWidth) {
+                if (!text || text.trim() === '') return [];
+
+                const words = text.split(' ');
+                const lines = [];
+                let currentLine = '';
+
+                for (let i = 0; i < words.length; i++) {
+                    const word = words[i];
+                    const testLine = currentLine === '' ? word : currentLine + ' ' + word;
+                    const metrics = context.measureText(testLine);
+                    const testWidth = metrics.width;
+
+                    if (testWidth > maxWidth && currentLine !== '') {
+                        // Current line is full; start a new line
+                        lines.push(currentLine);
+                        currentLine = word;
+                    } else {
+                        currentLine = testLine;
+                    }
+                }
+
+                if (currentLine !== '') {
+                    lines.push(currentLine);
+                }
+
+                // If no lines were created (e.g., single very long word), force-split it
+                if (lines.length === 0 && text.trim() !== '') {
+                    // Character-by-character fallback for very long words
+                    let fallbackLine = '';
+                    for (const char of text.trim()) {
+                        const testLine = fallbackLine + char;
+                        if (context.measureText(testLine).width > maxWidth && fallbackLine !== '') {
+                            lines.push(fallbackLine);
+                            fallbackLine = char;
+                        } else {
+                            fallbackLine = testLine;
+                        }
+                    }
+                    if (fallbackLine) lines.push(fallbackLine);
+                }
+
+                return lines;
+            }
+
+            /**
+             * Draws wrapped text lines on the canvas.
+             * Text block is centered at (centerX, centerY).
+             * @param {CanvasRenderingContext2D} context
+             * @param {string[]} lines
+             * @param {number} centerX
+             * @param {number} centerY
+             * @param {number} lineHeight
+             * @param {number} fontSizePx
+             * @returns {{ maxLineWidth: number, totalHeight: number, blockTop: number }}
+             */
+            function drawWrappedText(context, lines, centerX, centerY, lineHeight, fontSizePx) {
+                if (lines.length === 0) {
+                    return { maxLineWidth: 0, totalHeight: 0, blockTop: centerY };
+                }
+
+                const totalHeight = lines.length * lineHeight;
+                const blockTop = centerY - totalHeight / 2;
+                const baselineOffset = fontSizePx * 0.82; // approximate baseline from top of line
+                let maxLineWidth = 0;
+
+                context.textAlign = 'center';
+                context.textBaseline = 'alphabetic';
+
+                for (let i = 0; i < lines.length; i++) {
+                    const lineWidth = context.measureText(lines[i]).width;
+                    if (lineWidth > maxLineWidth) {
+                        maxLineWidth = lineWidth;
+                    }
+                    const x = centerX;
+                    const y = blockTop + i * lineHeight + baselineOffset;
+                    context.fillText(lines[i], x, y);
+                }
+
+                return { maxLineWidth, totalHeight, blockTop };
+            }
+
+            // ─── MAIN GENERATE FUNCTION ───────────
+            function generate() {
+                const text = textInput.value.trim();
+                const fontFamily = getFontFamily();
+                const fontSizePx = getFontSizePx();
+                const textColor = getTextColor();
+                const bgColor = getBgColor();
+                const maxWrapWidth = 1100; // Leave ~90px margin on each side of 1280px canvas
+                const lineHeight = fontSizePx * 1.3;
+
+                // Reset text position to center
+                textPosX = 640;
+                textPosY = 360;
+
+                // Clear canvas
+                ctx.cle
